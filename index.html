@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Collect TikTok Gifts</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:#000}
+
+  .page{
+    max-width:430px;margin:0 auto;height:100vh;height:100dvh;
+    background:linear-gradient(180deg,#0a0a0a 0%,#161823 100%);
+    position:relative;overflow:hidden;display:flex;flex-direction:column;
+  }
+
+  /* ===== HEADER ===== */
+  .header{
+    flex-shrink:0;padding:12px 16px 8px;display:flex;align-items:center;
+    justify-content:space-between;z-index:20;
+  }
+  .header-title{font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px}
+  .header-title .live-dot{width:8px;height:8px;border-radius:50%;background:#FE2C55;animation:livePulse 1.5s infinite}
+  @keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+
+  /* cart button */
+  .cart-btn{
+    position:relative;background:rgba(255,255,255,0.12);border:none;border-radius:20px;
+    padding:6px 14px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;gap:5px;transition:transform .15s;
+  }
+  .cart-btn:active{transform:scale(.92)}
+  .cart-badge{
+    position:absolute;top:-5px;right:-5px;background:#FE2C55;color:#fff;
+    font-size:10px;font-weight:900;width:20px;height:20px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;border:2px solid #161823;
+    transition:transform .2s;
+  }
+  .cart-badge.pop{animation:badgePop .3s ease}
+  @keyframes badgePop{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+
+  /* ===== GIFT AREA ===== */
+  .gift-area{flex:1;position:relative;overflow:hidden;z-index:5}
+
+  /* floating gift */
+  .floating-gift{
+    position:absolute;width:72px;height:72px;cursor:pointer;
+    transition:transform .15s;z-index:10;
+    animation:giftAppear .4s ease-out;
+    -webkit-user-select:none;user-select:none;touch-action:manipulation;
+  }
+  .floating-gift:active{transform:scale(.85)!important}
+  .floating-gift img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(255,215,0,0.4));pointer-events:none}
+  .floating-gift .gift-label{
+    position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);
+    font-size:9px;font-weight:800;color:#FFD700;white-space:nowrap;
+    text-shadow:0 1px 4px rgba(0,0,0,0.8);
+  }
+  .floating-gift .gift-coins{
+    position:absolute;top:-10px;right:-8px;background:linear-gradient(135deg,#FFD700,#FFA500);
+    color:#000;font-size:8px;font-weight:900;padding:2px 5px;border-radius:8px;
+    box-shadow:0 2px 6px rgba(255,165,0,0.5);
+  }
+
+  @keyframes giftAppear{
+    0%{opacity:0;transform:scale(0) rotate(-180deg)}
+    60%{opacity:1;transform:scale(1.2) rotate(10deg)}
+    100%{opacity:1;transform:scale(1) rotate(0deg)}
+  }
+
+  /* sparkle trail on gift */
+  .sparkle{
+    position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;
+    animation:sparkleAnim .8s ease-out forwards;z-index:1;
+  }
+  @keyframes sparkleAnim{
+    0%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(0) translateY(-20px)}
+  }
+
+  /* collect animation */
+  .floating-gift.collected{
+    animation:collectAnim .5s ease-in forwards!important;pointer-events:none;
+  }
+  @keyframes collectAnim{
+    0%{opacity:1;transform:scale(1)}
+    50%{transform:scale(1.3)}
+    100%{opacity:0;transform:scale(0) translateY(-80px)}
+  }
+
+  /* ===== BOTTOM SECTION ===== */
+  .bottom-section{
+    flex-shrink:0;padding:8px 16px;
+    padding-bottom:max(14px,env(safe-area-inset-bottom,14px));
+    z-index:20;background:linear-gradient(transparent,rgba(22,24,35,0.95) 30%);
+  }
+
+  /* coin counter */
+  .coin-counter{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin-bottom:8px;
+  }
+  .coin-counter .coin-icon{font-size:18px}
+  .coin-counter .coin-value{
+    font-size:22px;font-weight:900;
+    background:linear-gradient(135deg,#FFD700,#FFA500);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .coin-counter .coin-label{font-size:11px;color:#888;font-weight:600}
+
+  /* ok button */
+  .ok-btn{
+    width:100%;height:52px;border:none;border-radius:14px;
+    background:#FE2C55;color:#fff;font-size:18px;font-weight:900;
+    letter-spacing:1px;cursor:pointer;position:relative;overflow:hidden;
+    transition:transform .15s;-webkit-user-select:none;user-select:none;
+    touch-action:manipulation;animation:btnPulse 1.8s ease-in-out infinite;
+    box-shadow:0 6px 30px rgba(254,44,85,0.5);z-index:10;
+  }
+  .ok-btn:active{transform:scale(.93);animation:none}
+  @keyframes btnPulse{
+    0%,100%{box-shadow:0 6px 30px rgba(254,44,85,0.5);transform:scale(1)}
+    50%{box-shadow:0 8px 45px rgba(254,44,85,0.7),0 0 0 8px rgba(254,44,85,0.12),0 0 0 16px rgba(254,44,85,0.06);transform:scale(1.04)}
+  }
+  .ok-btn::after{
+    content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+    animation:shimmer 2s ease-in-out infinite;
+  }
+  @keyframes shimmer{0%{left:-100%}50%,100%{left:100%}}
+  .ok-btn span{position:relative;z-index:2}
+
+  /* ===== CONFETTI ===== */
+  #confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+
+  /* ===== CART DRAWER ===== */
+  .cart-overlay{
+    position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);
+    z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  .cart-overlay.open{opacity:1;pointer-events:auto}
+  .cart-drawer{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
+    max-width:430px;width:100%;background:#1E1E1E;border-radius:20px 20px 0 0;
+    z-index:101;transition:transform .35s cubic-bezier(.32,1.56,.64,1);
+    max-height:70vh;display:flex;flex-direction:column;
+  }
+  .cart-overlay.open .cart-drawer{transform:translateX(-50%) translateY(0)}
+  .cart-header{padding:16px 20px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .cart-header h3{font-size:17px;font-weight:800;color:#fff}
+  .cart-close{background:none;border:none;color:#888;font-size:24px;cursor:pointer;padding:4px}
+  .cart-items{flex:1;overflow-y:auto;padding:0 20px 16px}
+  .cart-item{
+    display:flex;align-items:center;gap:12px;padding:10px 0;
+    border-bottom:1px solid #2a2a2a;
+  }
+  .cart-item img{width:44px;height:44px;object-fit:contain}
+  .cart-item-info{flex:1}
+  .cart-item-name{font-size:13px;font-weight:700;color:#eee}
+  .cart-item-price{font-size:11px;color:#FFD700;font-weight:600}
+  .cart-item-qty{font-size:11px;color:#888}
+  .cart-total{
+    flex-shrink:0;padding:12px 20px;border-top:1px solid #333;
+    display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:max(16px,env(safe-area-inset-bottom,16px));
+  }
+  .cart-total-label{font-size:14px;font-weight:700;color:#aaa}
+  .cart-total-value{font-size:18px;font-weight:900;color:#FFD700}
+  .cart-empty{text-align:center;padding:40px 0;color:#555;font-size:14px}
+
+  /* ===== TOAST ===== */
+  .toast{
+    position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-100px);
+    background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.3);
+    color:#FFD700;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;
+    z-index:200;transition:transform .3s ease;backdrop-filter:blur(10px);
+    white-space:nowrap;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* bg ambient */
+  .ambient{
+    position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;
+  }
+  .amb-orb{
+    position:absolute;border-radius:50%;filter:blur(60px);opacity:.15;
+    animation:orbFloat 6s ease-in-out infinite;
+  }
+  .amb-orb.o1{width:200px;height:200px;background:#FE2C55;top:10%;left:-50px}
+  .amb-orb.o2{width:160px;height:160px;background:#25F4EE;top:40%;right:-40px;animation-delay:2s}
+  .amb-orb.o3{width:140px;height:140px;background:#FFD700;bottom:15%;left:20%;animation-delay:4s}
+  @keyframes orbFloat{
+    0%,100%{transform:translate(0,0)}
+    50%{transform:translate(20px,-20px)}
+  }
+
+  /* instruction hint */
+  .hint{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    color:rgba(255,255,255,0.25);font-size:14px;font-weight:600;
+    text-align:center;pointer-events:none;z-index:3;
+    animation:hintFade 3s ease-in-out infinite;
+  }
+  @keyframes hintFade{0%,100%{opacity:.3}50%{opacity:.6}}
+
+  /* success overlay */
+  .suc-ov{
+    position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);
+    display:flex;align-items:center;justify-content:center;z-index:9998;
+    opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  .suc-ov.active{opacity:1;pointer-events:auto}
+  .suc-card{
+    background:#1E1E1E;border-radius:24px;padding:32px 24px;text-align:center;
+    max-width:300px;width:85%;transform:scale(.8);
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1);border:1px solid #333;
+  }
+  .suc-ov.active .suc-card{transform:scale(1)}
+  .suc-emoji{font-size:56px;margin-bottom:12px}
+  .suc-title{font-size:20px;font-weight:900;color:#E8E8E8;margin-bottom:6px}
+  .suc-text{font-size:13px;color:#888;margin-bottom:20px;line-height:1.4}
+  .suc-close{width:100%;height:46px;border:none;border-radius:12px;background:#FE2C55;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Ambient background -->
+  <div class="ambient">
+    <div class="amb-orb o1"></div>
+    <div class="amb-orb o2"></div>
+    <div class="amb-orb o3"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title"><div class="live-dot"></div>Collect Gifts</div>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 <span id="cartBtnText">Cart</span>
+      <div class="cart-badge" id="cartBadge">0</div>
+    </button>
+  </div>
+
+  <!-- Gift floating area -->
+  <div class="gift-area" id="giftArea">
+    <div class="hint" id="hint">Tap the gifts to collect them! 🎁</div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="bottom-section">
+    <div class="coin-counter">
+      <span class="coin-icon">💰</span>
+      <span class="coin-value" id="coinValue">0</span>
+      <span class="coin-label">coins collected</span>
+    </div>
+    <button class="ok-btn" id="okBtn" onclick="handleOk(event)">
+      <span>OK</span>
+    </button>
+  </div>
+</div>
+
+<!-- Cart Drawer -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()">
+  <div class="cart-drawer" onclick="event.stopPropagation()">
+    <div class="cart-header">
+      <h3>🎁 Your Collected Gifts</h3>
+      <button class="cart-close" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty" id="cartEmpty">No gifts yet — start tapping!</div>
+    </div>
+    <div class="cart-total">
+      <span class="cart-total-label">Total Value</span>
+      <span class="cart-total-value" id="cartTotal">0 coins</span>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Success overlay -->
+<div class="suc-ov" id="successOverlay">
+  <div class="suc-card">
+    <div class="suc-emoji">🎉</div>
+    <div class="suc-title">Gifts Collected!</div>
+    <div class="suc-text" id="sucText">You collected amazing gifts!</div>
+    <button class="suc-close" onclick="closeSuccess()">Awesome! 🚀</button>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+// === GIFT DATA (most expensive TikTok gifts) ===
+const GIFTS = [
+  {name:'TikTok Universe',coins:44999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp'},
+  {name:'Julius Champion',coins:43999,img:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/78260c7f1dac82bd979279b5e04bffeb.png~tplv-obj.webp'},
+  {name:'Pegasus',coins:42999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp'},
+  {name:'Legend Marcellus',coins:42999,img:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/2493534c2e9d914e6b503c3a836e72e9.png~tplv-obj.webp'},
+  {name:'Fire Phoenix',coins:41999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp'},
+  {name:'Thunder Falcon',coins:39999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/26f3fbcda383e6093a19b8e7351a164c~tplv-obj.webp'},
+  {name:'TikTok Stars',coins:39999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b1667c891ed39fd68ba7252fff7a1e7c~tplv-obj.webp'},
+  {name:'TikTok Universe+',coins:34999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b13105782e8bf8fbefaa83b7af413cee~tplv-obj.webp'},
+  {name:'Leon & Lion',coins:34000,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a291aedacf27d22c3fd2d83575d2bee9~tplv-obj.webp'},
+  {name:'Zeus',coins:34000,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/01793f9afe15f5037a9dc10435c37c85.png~tplv-obj.webp'},
+  {name:'Lion',coins:29999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp'},
+  {name:'Interstellar',coins:10000,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8520d47b59c202a4534c1560a355ae06~tplv-obj.webp'},
+  {name:'Galaxy',coins:10000,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/79a02148079526539f7599150da9fd28.png~tplv-obj.webp'},
+  {name:'Falcon',coins:10999,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/1d91543decd90e6905aa134ca01a9a43.png~tplv-obj.webp'},
+  {name:'Whale Diving',coins:10000,img:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/46fa70966d8e931497f5289060f9a794~tplv-obj.webp'},
+];
+
+// Fallback emojis in case images don't load
+const EMOJI_MAP = {
+  'TikTok Universe':'🌌','Julius Champion':'⚔️','Pegasus':'🦄','Legend Marcellus':'🛡️',
+  'Fire Phoenix':'🔥','Thunder Falcon':'🦅','TikTok Stars':'⭐','TikTok Universe+':'🪐',
+  'Leon & Lion':'🦁','Zeus':'⚡','Lion':'🦁','Interstellar':'🚀','Galaxy':'🌀',
+  'Falcon':'🦅','Whale Diving':'🐋'
+};
+
+const giftArea = document.getElementById('giftArea');
+const coinValueEl = document.getElementById('coinValue');
+const cartBadge = document.getElementById('cartBadge');
+const hint = document.getElementById('hint');
+let cart = {};
+let totalCoins = 0;
+let giftCount = 0;
+let spawnTimer = null;
+let maxOnScreen = 6;
+
+function formatCoins(n) {
+  return n >= 1000 ? (n/1000).toFixed(n%1000===0?0:1)+'K' : n.toString();
+}
+
+function randomPos() {
+  const area = giftArea.getBoundingClientRect();
+  const margin = 80;
+  return {
+    x: margin + Math.random() * (area.width - margin * 2),
+    y: margin + Math.random() * (area.height - margin * 2)
+  };
+}
+
+function spawnGift() {
+  const onScreen = giftArea.querySelectorAll('.floating-gift:not(.collected)').length;
+  if (onScreen >= maxOnScreen) return;
+
+  const gift = GIFTS[Math.floor(Math.random() * GIFTS.length)];
+  const pos = randomPos();
+
+  const el = document.createElement('div');
+  el.className = 'floating-gift';
+  el.style.left = pos.x + 'px';
+  el.style.top = pos.y + 'px';
+
+  // Gentle float
+  const floatX = (Math.random()-0.5)*30;
+  const floatY = (Math.random()-0.5)*20;
+  const dur = 2 + Math.random()*2;
+  el.style.animation = `giftAppear .4s ease-out, gFloat${giftCount} ${dur}s ease-in-out infinite .4s`;
+
+  const styleTag = document.createElement('style');
+  styleTag.textContent = `@keyframes gFloat${giftCount}{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(${floatX}px,${floatY}px) rotate(${(Math.random()-0.5)*10}deg)}}`;
+  document.head.appendChild(styleTag);
+
+  const img = document.createElement('img');
+  img.src = gift.img;
+  img.alt = gift.name;
+  img.onerror = function(){ this.style.display='none'; el.querySelector('.emoji-fb').style.display='flex'; };
+  el.appendChild(img);
+
+  // Emoji fallback
+  const emojiFb = document.createElement('div');
+  emojiFb.className = 'emoji-fb';
+  emojiFb.style.cssText = 'display:none;width:72px;height:72px;font-size:40px;align-items:center;justify-content:center';
+  emojiFb.textContent = EMOJI_MAP[gift.name] || '🎁';
+  el.appendChild(emojiFb);
+
+  const label = document.createElement('div');
+  label.className = 'gift-label';
+  label.textContent = gift.name;
+  el.appendChild(label);
+
+  const coins = document.createElement('div');
+  coins.className = 'gift-coins';
+  coins.textContent = formatCoins(gift.coins);
+  el.appendChild(coins);
+
+  el.addEventListener('click', () => collectGift(el, gift));
+  el.addEventListener('touchend', (e) => { e.preventDefault(); collectGift(el, gift); }, {passive:false});
+
+  giftArea.appendChild(el);
+  giftCount++;
+
+  // Auto-remove after 6s
+  setTimeout(() => {
+    if (!el.classList.contains('collected') && el.parentNode) {
+      el.style.transition = 'opacity .3s';
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 300);
+    }
+  }, 6000);
+}
+
+function collectGift(el, gift) {
+  if (el.classList.contains('collected')) return;
+  el.classList.add('collected');
+  if (hint.style.display !== 'none') hint.style.display = 'none';
+
+  // Vibrate
+  if (navigator.vibrate) navigator.vibrate(30);
+
+  // Add sparkles
+  const rect = el.getBoundingClientRect();
+  const areaRect = giftArea.getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sparkle';
+    sp.style.left = (rect.left - areaRect.left + 36 + (Math.random()-0.5)*40) + 'px';
+    sp.style.top = (rect.top - areaRect.top + 36 + (Math.random()-0.5)*40) + 'px';
+    sp.style.background = ['#FFD700','#FE2C55','#25F4EE','#FF69B4','#fff'][Math.floor(Math.random()*5)];
+    giftArea.appendChild(sp);
+    setTimeout(() => sp.remove(), 800);
+  }
+
+  // Add to cart
+  if (cart[gift.name]) {
+    cart[gift.name].qty++;
+  } else {
+    cart[gift.name] = { ...gift, qty: 1 };
+  }
+  totalCoins += gift.coins;
+
+  // Update UI
+  coinValueEl.textContent = totalCoins.toLocaleString();
+  const badgeCount = Object.values(cart).reduce((s,g) => s+g.qty, 0);
+  cartBadge.textContent = badgeCount;
+  cartBadge.classList.remove('pop');
+  void cartBadge.offsetWidth;
+  cartBadge.classList.add('pop');
+
+  // Toast
+  showToast(`+${formatCoins(gift.coins)} 💰 ${gift.name}`);
+
+  setTimeout(() => el.remove(), 500);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+// Cart drawer
+function toggleCart() {
+  const ov = document.getElementById('cartOverlay');
+  ov.classList.toggle('open');
+  if (ov.classList.contains('open')) renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const entries = Object.values(cart);
+  if (entries.length === 0) {
+    container.innerHTML = '<div class="cart-empty">No gifts yet — start tapping!</div>';
+  } else {
+    container.innerHTML = entries.map(g => `
+      <div class="cart-item">
+        <img src="${g.img}" onerror="this.style.display='none'" alt="${g.name}">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${g.name}</div>
+          <div class="cart-item-price">💰 ${g.coins.toLocaleString()} coins</div>
+        </div>
+        <div class="cart-item-qty">x${g.qty}</div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('cartTotal').textContent = totalCoins.toLocaleString() + ' coins';
+}
+
+// OK button
+class ConfettiEngine {
+  constructor(c){this.c=c;this.ctx=c.getContext('2d');this.p=[];this.r=false;this.resize();window.addEventListener('resize',()=>this.resize())}
+  resize(){this.c.width=window.innerWidth;this.c.height=window.innerHeight}
+  create(x,y){
+    const colors=['#FF3B5C','#FFD700','#25F4EE','#FF69B4','#7B68EE','#00CED1','#FF4500','#32CD32','#FF1493','#00BFFF','#FFA07A','#98FB98'];
+    const shapes=['rect','circle','triangle','ribbon'];
+    return{x:x+(Math.random()-.5)*40,y,vx:(Math.random()-.5)*25,vy:Math.random()*-28-12,
+      color:colors[Math.floor(Math.random()*colors.length)],size:Math.random()*12+6,
+      rot:Math.random()*360,rs:(Math.random()-.5)*15,g:.35+Math.random()*.15,d:.97+Math.random()*.02,
+      o:1,shape:shapes[Math.floor(Math.random()*shapes.length)],
+      wb:Math.random()*10,ws:Math.random()*.1+.05,wp:Math.random()*Math.PI*2,life:0};
+  }
+  launch(x,y,n=200){
+    for(let i=0;i<n;i++)this.p.push(this.create(x,y));
+    for(let i=0;i<80;i++){const p=this.create(Math.random()*this.c.width,-20);p.vy=Math.random()*5+3;this.p.push(p)}
+    for(let i=0;i<50;i++){const p=this.create(0,this.c.height*.5);p.vx=Math.random()*20+5;p.vy=Math.random()*-15-5;this.p.push(p)}
+    for(let i=0;i<50;i++){const p=this.create(this.c.width,this.c.height*.5);p.vx=-(Math.random()*20+5);p.vy=Math.random()*-15-5;this.p.push(p)}
+    if(!this.r){this.r=true;this.anim()}
+  }
+  draw(ctx,p){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.globalAlpha=p.o;ctx.fillStyle=p.color;
+    const s=p.size;
+    switch(p.shape){
+      case'rect':ctx.fillRect(-s/2,-s/4,s,s/2);break;
+      case'circle':ctx.beginPath();ctx.arc(0,0,s/2,0,Math.PI*2);ctx.fill();break;
+      case'triangle':ctx.beginPath();ctx.moveTo(0,-s/2);ctx.lineTo(-s/2,s/2);ctx.lineTo(s/2,s/2);ctx.closePath();ctx.fill();break;
+      case'ribbon':ctx.fillRect(-s/6,-s,s/3,s*2);break;
+    }ctx.restore();
+  }
+  anim(){
+    this.ctx.clearRect(0,0,this.c.width,this.c.height);
+    for(let i=this.p.length-1;i>=0;i--){
+      const p=this.p[i];p.life++;p.vy+=p.g;p.vx*=p.d;p.vy*=p.d;
+      p.x+=p.vx+Math.sin(p.wp+p.life*p.ws)*p.wb*.1;p.y+=p.vy;p.rot+=p.rs;
+      if(p.life>100)p.o-=.02;
+      if(p.o<=0||p.y>this.c.height+50){this.p.splice(i,1);continue}
+      this.draw(this.ctx,p);
+    }
+    if(this.p.length>0)requestAnimationFrame(()=>this.anim());else this.r=false;
+  }
+}
+
+const confetti = new ConfettiEngine(document.getElementById('confetti-canvas'));
+
+function handleOk(e) {
+  const rect = e.target.getBoundingClientRect();
+  const x = rect.left + rect.width/2;
+  const y = rect.top + rect.height/2;
+  if (navigator.vibrate) navigator.vibrate([50,30,100]);
+  confetti.launch(x, y, 250);
+  setTimeout(() => confetti.launch(window.innerWidth/2, window.innerHeight/2, 150), 300);
+
+  const count = Object.values(cart).reduce((s,g)=>s+g.qty,0);
+  const sucText = document.getElementById('sucText');
+  if (count > 0) {
+    sucText.textContent = `You collected ${count} gift${count>1?'s':''} worth ${totalCoins.toLocaleString()} coins! 🏆`;
+  } else {
+    sucText.textContent = 'Start tapping the floating gifts to collect them!';
+  }
+  setTimeout(() => document.getElementById('successOverlay').classList.add('active'), 800);
+}
+
+function closeSuccess() {
+  document.getElementById('successOverlay').classList.remove('active');
+}
+
+// Spawn loop
+function startSpawning() {
+  spawnGift();
+  spawnTimer = setInterval(() => {
+    spawnGift();
+    // Occasionally spawn 2
+    if (Math.random() < 0.3) setTimeout(spawnGift, 200);
+  }, 1200);
+}
+
+startSpawning();
+
+// Touch handler
+document.addEventListener('touchend', function(e) {
+  if (e.target.closest('.floating-gift') || e.target.closest('.ok-btn') || e.target.closest('.cart-btn') || e.target.closest('.suc-close') || e.target.closest('.cart-close') || e.target.closest('.cart-overlay')) return;
+}, { passive: true });
+</script>
+</body>
+</html>
